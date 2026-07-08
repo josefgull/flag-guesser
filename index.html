@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flag Passport</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client"
+        }
+      }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.9/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      // Fetches the real flag-quesser.jsx, strips only the JSX syntax with
+      // Babel (import/export stay native ES module syntax), then loads the
+      // result as a real module so "react" resolves via the import map above.
+      const res = await fetch("./flag-quesser.jsx");
+      const source = await res.text();
+      const { code } = Babel.transform(source, {
+        presets: ["react"],
+        filename: "flag-quesser.jsx",
+      });
+      const blob = new Blob([code], { type: "text/javascript" });
+      const { default: FlagQuiz } = await import(URL.createObjectURL(blob));
+
+      const React = await import("react");
+      const { createRoot } = await import("react-dom/client");
+      createRoot(document.getElementById("root")).render(React.createElement(FlagQuiz));
+    </script>
+  </body>
+</html>
